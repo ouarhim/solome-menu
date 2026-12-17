@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solome | Menu</title>
+<meta name="claude:search" content="Online menu and WhatsApp ordering page for Solome, an Asian-inspired rice bowl, noodle and iced drink spot. Visitors browse categories, pick dishes and drink sizes, review a cart, add name, phone and location, then send the order as a WhatsApp message. Forest green, cream and mustard look with English, French and Arabic. Also called a restaurant order form or digital menu.">
+<meta name="description" content="Solome menu in Tamraght: Asian rice bowls, noodles, gyoza, fried chicken and iced drinks. Inspired by Asia, made in Morocco. Order on WhatsApp.">
+<meta name="theme-color" content="#0E3B2C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Design plan: Solome's own world. Forest green ground, warm cream paper, mustard highlight, brown ink for drinks.
+   Poster typography (tall condensed caps with a highlighted word), script sign-off, porcelain-blue accents.
+   Architecture is the MacRoy menu: CONFIG + I18N + MENU data -> hero, info band, sticky category pills, card grid, cart bar, order sheet, WhatsApp. */
+:root{
+  --green:#0E3B2C; --green-2:#164F3B; --green-3:#1E6048; --cream:#F6EBD6; --paper:#FFF8EA; --sand:#E6D5B4; --line:#D9C6A0;
+  --mustard:#F2B632; --brown:#7A4A2E; --ink:#1B2A22; --muted:#5B5A48; --blue:#2D4C8F; --wa:#25D366; --danger:#B3261E;
+  --font-display:'Anton','Impact','Arial Narrow',sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-script:'Caveat','Segoe Script',cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 1rem/1.55 var(--font-body);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+h1,h2{font-family:var(--font-display)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+html[lang="ar"]{--font-display:'Cairo','Tajawal',system-ui,sans-serif;--font-body:'Cairo','Tajawal',system-ui,sans-serif;--font-script:'Cairo',sans-serif}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{font-weight:700;letter-spacing:0;text-transform:none}
+.price,.line-total,.bar .total,#subTotal,#feeAmt,#sumTotal,[data-fee]{unicode-bidi:isolate}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Draft strip (CONFIG.draft) */
+.draft{background:var(--mustard);color:#1b1500;font-size:.85rem;font-weight:700;text-align:center;padding:7px 16px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(60% 80% at 88% 10%,rgba(242,182,50,.16),transparent 60%),
+  linear-gradient(115deg,transparent 0 55%,rgba(255,255,255,.035) 55% 56%,transparent 56% 62%,rgba(255,255,255,.03) 62% 63%,transparent 63%),
+  var(--green);color:var(--cream);padding:30px 0 84px}
+.hero::after{content:"";position:absolute;inset-inline:-10%;bottom:-1px;height:46px;background:var(--cream);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:6px;color:var(--cream)}
+.topbar .logo{height:52px;width:auto;aspect-ratio:730/428;display:block;flex:none}
+.tagline{margin:30px 0 14px;font:700 1.35rem/1.2 var(--font-script);color:var(--mustard)}
+html[lang="ar"] .tagline{font-size:1.1rem;line-height:1.5}
+.lang{display:flex;gap:2px;padding:3px;border:1px solid rgba(246,235,214,.3);border-radius:999px;background:rgba(14,59,44,.7);z-index:3}
+.lang button{min-height:44px;padding:5px 14px;border-radius:999px;font:700 .82rem var(--font-body);color:var(--cream)}
+.lang button[aria-pressed="true"]{background:var(--mustard);color:#1b1500}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:44px 0 26px;color:var(--cream)}
+.brand .logo{width:clamp(170px,46vw,230px);aspect-ratio:730/428;height:auto;display:block;flex:none}
+.brand b{display:block;font:400 2rem/1 'Anton',var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+.brand span{display:block;font:700 1.35rem/1 var(--font-script);color:var(--mustard);margin-top:2px}
+.hero h1{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(2.7rem,7.4vw,5.4rem);line-height:1.12;letter-spacing:.01em}
+.hero h1 mark{display:inline-block;background:var(--mustard);color:var(--green);padding:0 .16em;margin-top:.08em;border-radius:6px;transform:rotate(-1.5deg)}
+/* Arabic: taller line box so the yellow highlight wraps the whole word, diacritics included */
+html[lang="ar"] .hero h1{line-height:1.3;font-size:clamp(2.1rem,9.5vw,4.6rem)}
+html[lang="ar"] .hero h1 mark{font-size:.78em;line-height:1.55;padding:0 .22em;margin-top:.18em;border-radius:6px}
+html[lang="ar"] .lead{margin-top:28px;line-height:1.8}
+html[lang="ar"] .brand span{line-height:1.35;font-size:1.1rem}
+.lead{max-width:33rem;color:rgba(246,235,214,.86);font-size:1.05rem;margin:18px 0 22px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--mustard);color:#1b1500;font:700 1rem var(--font-body);text-decoration:none;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.bowl{justify-self:end;width:clamp(210px,36vw,420px);aspect-ratio:1;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(1.5deg)}}
+.script{font:700 1.7rem/1.2 var(--font-script);color:var(--mustard);margin:22px 0 0;transform:rotate(-1.5deg);display:block;width:max-content}
+html[lang="ar"] .script{font-family:'Cairo',sans-serif;font-weight:700;transform:none;margin:18px auto 0 0;font-size:1.35rem;text-align:left}
+
+/* Info band */
+.band{background:var(--mustard);color:#1b1500;margin-top:48px}
+.band ul{list-style:none;margin:0;padding:22px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.band strong{display:block;font:400 1.25rem/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.03em}
+html[lang="ar"] .band strong{font-weight:700;text-transform:none}
+.band li>span{display:block;font-size:.92rem;line-height:1.35;margin-top:3px}
+@media (max-width:760px){
+  .hero{padding:20px 0 60px}
+  .brand{margin:40px 0 16px}
+  .hero h1{font-size:clamp(2.3rem,11vw,3rem)}
+  .lead{font-size:.98rem;margin:14px 0 18px}
+  .script{display:none}
+  .hero .wrap{grid-template-columns:1fr}
+  .bowl{position:absolute;inset-inline-end:-70px;top:150px;width:230px;opacity:.14;z-index:0}
+  .hero .wrap>div:not(.lang){position:relative;z-index:1}
+  .band ul{grid-template-columns:1fr;gap:12px}
+}
+
+/* Category nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(246,235,214,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--green);color:var(--green);font:700 .92rem var(--font-body);text-decoration:none;transition:background .2s,color .2s}
+.pill:hover{background:rgba(14,59,44,.08)}
+.pill.on{background:var(--green);color:var(--cream)}
+
+/* Menu */
+.cat{padding:38px 0 8px;scroll-margin-top:70px}
+.cat-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.cat-head h2{font-size:clamp(1.9rem,5vw,2.8rem);text-transform:uppercase;color:var(--green);line-height:1;letter-spacing:.02em;background:linear-gradient(transparent 62%,var(--mustard) 62% 92%,transparent 92%);padding:0 .12em}
+html[lang="ar"] .cat-head h2{text-transform:none;line-height:1.5;padding:0 .2em .05em;background:linear-gradient(transparent 82%,var(--mustard) 82% 96%,transparent 96%)}
+.note{padding:4px 12px;border-radius:999px;background:rgba(14,59,44,.08);color:var(--green);font-size:.82rem;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:12px 12px 14px;border-radius:20px;background:var(--paper);border:1.5px solid var(--line);transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(14,59,44,.12)}
+.card.in{border-color:var(--green);box-shadow:0 0 0 2px rgba(14,59,44,.15)}
+.ph{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--green);padding:0;cursor:zoom-in}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph.soon{position:relative;cursor:default;display:grid;place-items:center;background:radial-gradient(circle at 70% 20%,var(--green-3),var(--green) 70%);color:var(--mustard)}
+.ph.soon svg.art{width:46%;height:auto}
+.ph.soon span{position:absolute;inset-inline:0;bottom:10px;text-align:center;font:700 .74rem var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:rgba(246,235,214,.7)}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{font:700 1.08rem/1.2 var(--font-body);color:var(--green)}
+.price{font:400 1.35rem/1 var(--font-display);color:var(--brown);white-space:nowrap}
+html[lang="ar"] .price{font-weight:700}
+.desc{margin:-6px 0 0;color:var(--muted);font-size:.9rem}
+.sizes{display:flex;gap:6px}
+.sizes button{flex:1;min-height:44px;padding:0;border-radius:999px;border:1.5px solid var(--green);color:var(--green);font:700 .85rem var(--font-body)}
+.sizes button[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.add{width:100%;min-height:46px;padding:0 16px;border-radius:999px;background:var(--green);color:var(--cream);font:700 .98rem var(--font-body);transition:transform .15s,background .2s}
+.add:hover{background:var(--green-2)}
+.add:active{transform:scale(.97)}
+.step{display:flex;align-items:center;justify-content:space-between;background:rgba(14,59,44,.1);border-radius:999px;padding:4px}
+.step button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--green);color:var(--cream);font:700 1.25rem/1 var(--font-body)}
+.step output{min-width:2ch;text-align:center;font:700 1.1rem var(--font-body);color:var(--green)}
+.step.small button{width:40px;height:40px;font-size:1.1rem}
+
+.card.compact{display:grid;grid-template-columns:60px 1fr auto;grid-template-areas:"ph top act" "ph desc act" "ph sizes act";gap:4px 14px;align-items:center;padding:12px 14px}
+.compact .ph{grid-area:ph;width:60px;border-radius:12px;align-self:start}
+.compact .ph.soon svg.art{width:64%}
+.compact .card-top{grid-area:top;display:block}
+.compact .price{display:block;margin-top:3px;font-size:1.25rem}
+.compact .desc{grid-area:desc;margin:0;font-size:.84rem;line-height:1.45;overflow-wrap:anywhere}
+html[lang="ar"] .compact .desc{line-height:1.65}
+.compact .sizes{grid-area:sizes;max-width:150px}
+.compact .act{grid-area:act;width:104px;align-self:center}
+.compact .add{padding:0 10px}
+.compact .step{padding:2px}
+.compact .step button{width:40px;height:40px}
+.grid:has(.compact){grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+@media (max-width:420px){.grid:has(.compact){grid-template-columns:1fr}.compact .act{width:96px}}
+
+/* Footer */
+.foot{margin-top:0;background:var(--green);color:rgba(246,235,214,.85);padding:34px 0 22px;font-size:.92rem}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+.foot .brand{margin:0}
+.foot .brand .logo{width:150px}
+.foot a{color:var(--mustard);text-underline-offset:3px}
+.foot a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+@media (max-width:600px){.ph{aspect-ratio:4/3}}
+.foot p{margin:4px 0}
+
+/* Cart bar */
+.bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(560px,100% - 28px);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px;border-radius:999px;background:var(--green);color:var(--cream);box-shadow:0 14px 40px rgba(14,59,44,.45),0 0 0 2px var(--mustard);font:700 1.02rem var(--font-body);transition:transform .2s}
+.bar:hover{transform:translateX(-50%) translateY(-2px)}
+.bar.bump{animation:bump .35s}
+@keyframes bump{40%{transform:translateX(-50%) scale(1.04)}}
+.bar .count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--mustard);color:#1b1500;font:700 .9rem var(--font-body)}
+.bar .left{display:flex;align-items:center;gap:10px}
+.bar .total{font:400 1.3rem var(--font-display);letter-spacing:.02em}
+html[lang="ar"] .bar .total{font-weight:700}
+html[lang="ar"] .price,html[lang="ar"] .line-total,html[lang="ar"] .sum b{font-weight:700}
+
+/* Order sheet */
+dialog.sheet{border:0;padding:0;color:var(--ink);background:var(--cream);width:100%;max-width:none;max-height:93dvh;margin:0;inset:auto 0 0 0;border-radius:26px 26px 0 0;overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:rise .28s ease-out}
+dialog.sheet::backdrop{background:rgba(8,30,22,.7);backdrop-filter:blur(4px)}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@media (min-width:720px){dialog.sheet{width:580px;inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:26px;max-height:90dvh;animation:none}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;background:var(--green);color:var(--cream)}
+.sheet-head h2{font-size:1.7rem;text-transform:uppercase;letter-spacing:.03em}
+html[lang="ar"] .sheet-head h2{text-transform:none}
+.x{width:44px;height:44px;border-radius:50%;background:rgba(246,235,214,.15);color:inherit;font-size:1.3rem;line-height:1}
+.sheet-body{overflow-y:auto;padding:6px 22px 24px;overscroll-behavior:contain}
+.lines{list-style:none;margin:0;padding:0}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:8px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.thumb{grid-column:1;grid-row:1/3;width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--green)}
+.thumb.soon{display:grid;place-items:center;color:var(--mustard)}
+.thumb.soon svg{width:62%;height:auto}
+.line-info{grid-column:2}
+.line-info strong{display:block;font:700 1rem var(--font-body);line-height:1.2;color:var(--green)}
+.line-info span{color:var(--muted);font-size:.85rem}
+.line .step{grid-column:2;justify-self:start;width:128px}
+.line-total{grid-column:3;grid-row:1/3;font:400 1.15rem var(--font-display);color:var(--brown);align-self:center}
+.empty{padding:22px 0;color:var(--muted)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px;font:400 1.3rem var(--font-display);text-transform:uppercase;letter-spacing:.03em}
+html[lang="ar"] .sum{font-weight:700;text-transform:none}
+.sum b{font-weight:400;font-size:1.8rem;color:var(--green)}
+.sub{display:flex;justify-content:space-between;padding:8px 0 0;color:var(--muted);font-size:.95rem}
+.fee{margin:0 0 6px;color:var(--muted);font-size:.88rem}
+form{display:grid;gap:16px;margin-top:18px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,label.lab{display:block;margin-bottom:7px;font-size:.88rem;font-weight:700;color:var(--green)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:block;text-align:center;padding:10px 8px;border-radius:999px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.seg input:checked+label{background:var(--green);color:var(--cream)}
+.seg input:focus-visible+label{outline:3px solid var(--mustard);outline-offset:2px}
+.field input,.field textarea{width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:1rem}
+.field textarea{min-height:76px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#8a8571}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,59,44,.18)}
+.field [aria-invalid="true"]{border-color:var(--danger)}
+.err{margin:6px 2px 0;color:var(--danger);font-size:.85rem;font-weight:500}
+.err:empty{display:none}
+.loc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ghost{padding:10px 16px;border-radius:999px;border:1.5px solid var(--green);background:transparent;color:var(--green);font-weight:700;font-size:.92rem;transition:background .2s}
+.ghost:hover{background:rgba(14,59,44,.08)}
+.loc-status{font-size:.85rem;color:var(--muted)}
+.loc-status.ok{color:var(--green);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;border-radius:999px;font:700 1.05rem var(--font-body);text-decoration:none;text-align:center}
+.btn.wa{background:var(--wa);color:#06220f}
+.btn.wa:hover{filter:brightness(1.06)}
+.btn.wa[aria-disabled="true"]{opacity:.5}
+.btn svg{width:22px;height:22px}
+.row2{display:grid;gap:10px}
+.status{min-height:1.2em;margin:0;color:var(--green);font-size:.9rem;font-weight:700}
+details.prev{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--paper)}
+details.prev summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--green)}
+details.prev pre{white-space:pre-wrap;word-break:break-word;margin:10px 0 0;font:400 .85rem/1.5 var(--font-body);color:var(--muted)}
+
+/* Lightbox */
+dialog.lb{padding:0;border:0;background:transparent;width:min(92vw,800px);max-width:none;overflow:visible}
+dialog.lb::backdrop{background:rgba(5,20,14,.9)}
+dialog.lb img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:20px;background:var(--green)}
+dialog.lb .x{position:absolute;top:-52px;inset-inline-end:0;background:var(--cream);color:var(--green)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Original line icons, drawn for this page. Used as placeholders until real photos are dropped in. -->
+  <symbol id="logo" viewBox="256 390 730 428"><g fill="currentColor"><path d="M313.6 682Q299.6 682 288.7 676.7Q277.8 671.4 271.5 661.3Q265.2 651.1 265 636.7H291.2Q291.4 643 294.1 648.1Q296.9 653.2 301.7 656.1Q306.6 659.1 313.4 659.1Q319.2 659.1 323.5 656.9Q327.8 654.8 330.2 650.9Q332.6 647.1 332.6 641.8Q332.6 635.7 330 631.6Q327.3 627.6 322.6 624.7Q318 621.9 311.8 619.6Q305.7 617.2 298.9 614.6Q283.7 609.1 275.7 600Q267.7 590.8 267.7 575.8Q267.7 563 273.3 553.9Q278.9 544.7 288.8 539.9Q298.7 535 311.4 535Q324.4 535 334.2 540Q344 544.9 349.7 554.3Q355.5 563.6 355.7 576.2H329.3Q329.1 571.5 326.8 567.4Q324.6 563.2 320.5 560.7Q316.5 558.1 311 558.1Q306.2 557.9 302.3 559.8Q298.3 561.6 296.1 565.2Q293.8 568.7 293.8 574Q293.8 579.1 296.1 582.5Q298.3 586 302.4 588.5Q306.4 591 311.9 593.2Q317.4 595.3 323.8 597.5Q333.3 601.2 341.4 606.2Q349.5 611.1 354.2 619.1Q359 627 359 640Q359 651.1 353.7 660.7Q348.4 670.2 338.4 676.1Q328.4 682 313.6 682ZM414.8 682Q401.8 682 391.5 675.3Q381.1 668.7 375 656.8Q369 645 369 629.7Q369 614 375 602.2Q381.1 590.3 391.5 583.7Q402 577 415 577Q428.2 577 438.5 583.7Q448.9 590.3 455 602.2Q461 614 461 629.5Q461 645 455 656.8Q448.9 668.7 438.5 675.3Q428 682 414.8 682ZM414.8 658.7Q421 658.7 425.7 655.6Q430.5 652.4 433.3 645.8Q436.1 639.2 436.1 629.5Q436.1 619.8 433.3 613.3Q430.5 606.8 425.7 603.5Q421 600.3 415 600.3Q409.2 600.3 404.4 603.5Q399.5 606.8 396.7 613.3Q393.9 619.8 393.9 629.5Q393.9 639.2 396.7 645.8Q399.5 652.4 404.3 655.6Q409 658.7 414.8 658.7ZM597.3 681Q584.5 681 574.2 674.4Q564 667.8 558 656.1Q552 644.4 552 629.2Q552 613.6 558 601.9Q564 590.2 574.3 583.6Q584.7 577 597.5 577Q610.5 577 620.8 583.6Q631 590.2 637 601.9Q643 613.6 643 629Q643 644.4 637 656.1Q631 667.8 620.7 674.4Q610.3 681 597.3 681ZM597.3 658Q603.4 658 608.1 654.8Q612.8 651.7 615.6 645.2Q618.4 638.7 618.4 629Q618.4 619.3 615.6 612.9Q612.8 606.5 608.1 603.3Q603.4 600 597.5 600Q591.8 600 587 603.3Q582.2 606.5 579.4 612.9Q576.6 619.3 576.6 629Q576.6 638.7 579.4 645.2Q582.2 651.7 586.9 654.8Q591.6 658 597.3 658ZM648 680V579.4H666.9L668.6 592.8Q672.4 585.6 678.7 581.3Q684.9 577 693 577Q699 577 703.8 579Q708.5 581 712.3 584.8Q716 588.6 718.4 594.4Q722.8 586.2 729.9 581.6Q737.1 577 745.5 577Q755.9 577 762.9 582.3Q769.9 587.6 773.4 597.6Q777 607.5 777 622.1V680H755.8V624.5Q755.8 612.5 752 606.1Q748.3 599.8 740.6 599.8Q735.5 599.8 731.5 602.9Q727.6 606.1 725.4 612.1Q723.3 618.1 723.3 626.5V680H701.9V624.5Q701.9 612.5 698.1 606.1Q694.3 599.8 686.4 599.8Q681.4 599.8 677.6 602.9Q673.7 606.1 671.5 612.1Q669.4 618.1 669.4 626.5V680ZM830.8 682Q817.6 682 807.4 675.5Q797.3 669.1 791.6 657.4Q786 645.8 786 630.5Q786 614.8 791.6 602.8Q797.3 590.7 807.3 583.9Q817.4 577 830.8 577Q843.8 577 853.5 583.6Q863.2 590.1 868.6 601.3Q874 612.4 874 626.5V630.9Q874 633.5 873.7 636.1H809.1Q809.6 642.4 811.9 647.4Q814.5 653.6 819.3 656.8Q824.2 660.1 830.6 660.1Q837 660.1 841.3 656.9Q845.5 653.8 847.6 648.8H871.6Q869.1 658.1 863.4 665.7Q857.7 673.2 849.4 677.6Q841 682 830.8 682ZM809.6 619.8H850.4Q849.9 610 844.4 604.4Q838.9 598.9 830.8 598.9Q824.9 598.9 819.8 602Q814.8 605 812 611.4Q810.3 615 809.6 619.8Z"/><path d="M331 463.4L810 404.3L810 431.2L331 478.2ZM331 487.7L810 460.6L810 487.6L331 502.9Z"/><path d="M452 486.5C452 481 452 481 456.4 481C462.2 481 464.4 478.9 463.6 474.2C462.7 468.3 460.5 466 456 466C452 466 452 466 452 457C452 448.1 452 448 454.4 448C459.7 448 461.6 446.4 463.9 440.1C465.1 436.7 466.5 434 467 434C467.5 434 469.9 431.9 472.4 429.3C477.4 424.1 473.4 424.7 507.5 423.7C513.5 423.5 519.5 422.8 520.7 422.2C527.3 418.6 538.8 423.2 544.3 431.5C547.2 436.1 547.9 436.5 551.8 436.8C556 437.1 556 437.1 556 446.9C556 456.7 556 456.7 547.1 457.3C528.6 458.6 515 462.9 515 467.3C515 474.3 526.1 478.7 538.6 476.6C557.9 473.5 556 472.8 556 483L556 492L504 492C452 492 452 492 452 486.5Z M484.4 478.4C487 477.4 486.5 470.4 483.5 467.5C478.7 462.6 473 464.7 473 471.2C473 477.4 478.3 480.7 484.4 478.4Z M503.1 478C506.8 476 504.9 464 500.7 463.2C497.6 462.6 496 464.9 496 469.9C496 477 498.8 480.2 503.1 478Z M481.4 443.4C482.1 441.6 480.4 440.7 477.4 441.4C474.9 442.1 474.1 444.5 476.2 445.3C478.2 445.9 480.8 445 481.4 443.4Z M532.1 437.4C533.9 435.2 530.9 433 526.3 433C522.8 433 521.3 434.7 522.4 437.5C523.2 439.6 530.3 439.5 532.1 437.4Z" fill-rule="evenodd"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="10.8" d="M471.2 488C473 495.3 479 515.3 482.2 532C485.5 548.7 489.3 573.3 490.7 588C492 602.7 492 605.3 490.4 620C488.8 634.7 482.5 664 481 676C479.6 688 480.8 687 481.5 692C482.2 697 482.9 701.3 485.3 706C487.7 710.7 491.9 715.5 495.8 720C499.8 724.5 506.8 730.8 509 733 M493.5 488C495.7 498 503.8 530 506.8 548C509.7 566 511.1 580.7 511.2 596C511.4 611.3 509.4 627.3 507.7 640C506 652.7 502.3 664 501.2 672C500.1 680 500.2 682.5 501.2 688C502.1 693.5 502.1 698.9 506.8 705.2C511.4 711.5 525.3 722.5 529 726 M514 488C515.6 494 520.6 511.3 523.3 524C526.1 536.7 529.2 554 530.7 564C532.1 574 532 574.7 532.2 584C532.4 593.3 533 606.7 531.6 620C530.2 633.3 525 652 523.7 664C522.5 676 523.3 685.1 524.1 692C524.8 698.9 526.1 701.4 528.4 705.2C530.7 709 534.6 712 538 714.8C541.4 717.6 547.2 720.8 549 722"/><path stroke-width="12.4" d="M346 730C350.3 731 362 733 372 736C382 739 394.3 744.3 406 748C417.7 751.7 432.2 755.2 442 758C451.8 760.8 461.2 763.8 465 765L470 790L479 797L729 797L739 766C745.8 764.2 763 761 780 755C797 749 822.8 739.3 841 730C859.2 720.7 875.5 709.7 889 699C902.5 688.3 911.2 679.8 922 666C932.8 652.2 946.5 632 954 616C961.5 600 964.8 577.7 967 570L904 567"/></g></symbol>
+  <symbol id="ic-rice" viewBox="0 0 64 64"><path d="M6 30h52a26 24 0 0 1-52 0z" fill="currentColor"/><path d="M16 26q4-10 16-10t16 10" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="23" r="2" fill="#F6EBD6"/><circle cx="33" cy="20" r="2" fill="#F6EBD6"/><circle cx="41" cy="24" r="2" fill="#F6EBD6"/><path d="M44 6L30 24M50 8L36 26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-noodles" viewBox="0 0 64 64"><path d="M14 26h36l-4 30a3 3 0 0 1-3 2H21a3 3 0 0 1-3-2z" fill="currentColor"/><path d="M20 26l-6-8 12 4 6-10 6 10 12-4-6 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 38q4-4 8 0t8 0 8 0" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/><path d="M22 47q4-4 8 0t8 0 6 0" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-gyoza" viewBox="0 0 64 64"><path d="M6 40a26 22 0 0 1 52 0q-8 8-26 8T6 40z" fill="currentColor"/><path d="M14 38q4-6 8 0t8 0 8 0 8 0" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/><path d="M10 52h44" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-chicken" viewBox="0 0 64 64"><path d="M26 44c-10-14-4-30 10-32s22 10 14 24c-6 10-16 12-24 8z" fill="currentColor"/><path d="M26 44L12 56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="56" r="4" fill="currentColor"/><path d="M34 22q8-2 12 6" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-soup" viewBox="0 0 64 64"><path d="M6 28h52a26 24 0 0 1-52 0z" fill="currentColor"/><path d="M20 20q-4-6 0-10M32 20q-4-6 0-12M44 20q-4-6 0-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 36q4 4 8 0t8 0 8 0 8 0" fill="none" stroke="#F6EBD6" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="ic-cup" viewBox="0 0 64 64"><path d="M38 14l8-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M16 14h32l-4 42a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M19 26h26" stroke="#F6EBD6" stroke-width="3"/><circle cx="30" cy="40" r="3" fill="#F6EBD6"/><circle cx="37" cy="46" r="3" fill="#F6EBD6"/></symbol>
+  <symbol id="ic-coffee" viewBox="0 0 64 64"><path d="M16 14h32l-4 42a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M18 30h28l-1 10H19z" fill="#F6EBD6" opacity=".85"/><path d="M38 14l6-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="draft" id="draft" role="note" dir="ltr" lang="en" hidden>Draft: food prices, delivery fee and WhatsApp number are placeholders.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <svg class="logo" role="img" aria-label="Solome"><use href="#logo"/></svg>
+      <div class="lang" role="group" data-i18n-aria="langAria" aria-label="Language">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="ar" lang="ar">عربية</button>
+      </div>
+    </div>
+    <div>
+      <p class="tagline" data-i18n="tagline">Good drinks, brighter days</p>
+      <h1><span data-i18n="h1a">Good food.</span><br><mark data-i18n="h1b">Brighter days.</mark></h1>
+      <p class="lead" data-i18n="lead">Inspired by Asia, made in Morocco. Pick your bowls and drinks, add your details, then send your order on WhatsApp.</p>
+      <a class="cta" href="#bowls" data-i18n="cta">See the menu</a>
+      <span class="script" data-i18n="sign">Sip. Bite. Be together.</span>
+    </div>
+    <svg class="bowl" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="190" fill="#164F3B"/>
+      <circle cx="200" cy="200" r="150" fill="none" stroke="#F2B632" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9"/>
+      <path d="M60 205h280a140 132 0 0 1-280 0z" fill="#F6EBD6"/>
+      <g fill="none" stroke="#2D4C8F" stroke-width="5" stroke-linecap="round"><path d="M90 250q22-18 44 0t44 0 44 0 44 0 44 0"/><path d="M110 282q22-16 44 0t44 0 44 0 44 0"/><circle cx="200" cy="318" r="7" fill="#2D4C8F" stroke="none"/></g>
+      <path d="M92 205a108 70 0 0 1 216 0z" fill="#F2B632"/>
+      <path d="M118 198q12-34 40-38M170 196q8-44 40-48M232 196q10-30 38-36" fill="none" stroke="#B9801A" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="146" cy="176" r="8" fill="#0E3B2C" opacity=".55"/><circle cx="214" cy="164" r="8" fill="#0E3B2C" opacity=".55"/><circle cx="268" cy="180" r="8" fill="#0E3B2C" opacity=".55"/>
+      <path d="M262 30L196 160M300 42L228 170" stroke="#F6EBD6" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" data-i18n-aria="navAria" aria-label="Categories"><div class="wrap nav-in" id="nav"></div></nav>
+
+<main class="wrap" id="menu" data-i18n-aria="menuAria" aria-label="Menu"></main>
+
+<section class="band" data-i18n-aria="bandAria" aria-label="Good to know">
+  <div class="wrap">
+    <ul>
+      <li><strong data-i18n="b1t">Made fresh, by hand</strong><span data-i18n="b1d">Every bowl is cooked to order in our open kitchen in Tamraght.</span></li>
+      <li><strong data-i18n="b2t">Delivery available</strong><span><span data-i18n="b2a">Delivery fee:</span> <b data-fee>10 DH</b> <span data-i18n="perOrder">per order.</span> <span id="glovoWrap" hidden><span data-i18n="orGlovo">Also on</span> <a id="glovoLink" href="#" target="_blank" rel="noopener">Glovo</a>.</span></span></li>
+      <li><strong data-i18n="b3t">Order on WhatsApp</strong><span data-i18n="b3d">We receive your cart with your name, number and location.</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="brand" aria-label="Solome">
+      <svg class="logo" role="img" aria-label="Solome"><use href="#logo"/></svg>
+      <span data-i18n="tagline">Good drinks, brighter days</span>
+    </div>
+    <div>
+      <p><strong style="color:var(--cream)">Solome · <span data-i18n="city">Tamraght, Morocco</span></strong></p>
+      <p>WhatsApp : <a id="footWa" href="#" target="_blank" rel="noopener" dir="ltr">+212 6 00 00 00 00</a> · Instagram : <a href="https://www.instagram.com/solome.ma/" target="_blank" rel="noopener" dir="ltr">@solome.ma</a></p>
+      <p><span data-i18n="footPrice">Prices in dirhams (DH). Delivery:</span> <span data-fee>10 DH</span> <span data-i18n="perOrder">per order.</span></p>
+    </div>
+  </div>
+</footer>
+
+<button class="bar" id="bar" type="button" hidden aria-haspopup="dialog">
+  <span class="left"><span class="count" id="barCount">0</span><span data-i18n="viewOrder">View cart</span></span>
+  <span class="total" id="barTotal">0 DH</span>
+</button>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <h2 id="sheetTitle" data-i18n="sheetTitle">Your order</h2>
+    <button class="x" type="button" id="closeSheet" data-i18n-aria="close" aria-label="Close">×</button>
+  </div>
+  <div class="sheet-body">
+    <ul class="lines" id="lines"></ul>
+    <div class="sub"><span data-i18n="subtotal">Subtotal</span><span id="subTotal">0 DH</span></div>
+    <div class="sub" id="feeRow"><span data-i18n="delivery">Delivery</span><span id="feeAmt">0 DH</span></div>
+    <p class="fee" id="feeNote" hidden></p>
+    <div class="sum"><span data-i18n="total">Total</span><b id="sumTotal">0 DH</b></div>
+
+    <form id="form" novalidate>
+      <fieldset>
+        <legend data-i18n="howServed">How would you like your order?</legend>
+        <div class="seg">
+          <input type="radio" name="mode" id="m-liv" value="livraison" checked><label for="m-liv" data-i18n="delivery">Delivery</label>
+          <input type="radio" name="mode" id="m-emp" value="emporter"><label for="m-emp" data-i18n="takeaway">Takeaway / Dine in</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label class="lab" for="name" data-i18n="nameLab">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" data-i18n-ph="namePh" placeholder="E.g. Sara" aria-describedby="e-name">
+        <p class="err" id="e-name" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label class="lab" for="phone" data-i18n="phoneLab">Your phone number</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="06 12 34 56 78" aria-describedby="e-phone">
+        <p class="err" id="e-phone" role="alert"></p>
+      </div>
+
+      <div class="field" id="addrBox">
+        <label class="lab" for="addr" data-i18n="addrLab">Your address or a landmark</label>
+        <textarea id="addr" name="addr" data-i18n-ph="addrPh" placeholder="Area, street, building, known landmark…" aria-describedby="e-addr"></textarea>
+        <div class="loc">
+          <button class="ghost" type="button" id="locBtn" data-i18n="locBtn">📍 Share my location</button>
+          <span class="loc-status" id="locStatus" aria-live="polite"></span>
+        </div>
+        <p class="err" id="e-addr" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label class="lab" for="note" data-i18n="noteLab">Notes (optional)</label>
+        <textarea id="note" name="note" data-i18n-ph="notePh" placeholder="Extra sauce, no chili, floor…"></textarea>
+      </div>
+
+      <details class="prev"><summary data-i18n="preview">WhatsApp message preview</summary><pre id="preview"></pre></details>
+
+      <div class="row2">
+        <a class="btn wa" id="sendBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5-1.6A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 15l-.3-.2-2.9.9.9-2.8-.2-.3A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.7-.4l-1.7-.8c-.2-.1-.5-.1-.7.2l-.8 1c-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.8-1.4-1.7-1.5-2-.2-.3 0-.4.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4z"/></svg>
+          <span data-i18n="send">Order on WhatsApp</span>
+        </a>
+        <button class="ghost" type="button" id="copyBtn" data-i18n="copy">Copy the message</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="lb" id="lb" data-i18n-aria="lbAria" aria-label="Dish photo">
+  <button class="x" type="button" id="lbClose" data-i18n-aria="lbClose" aria-label="Close the photo">×</button>
+  <img id="lbImg" alt="" width="800" height="800">
+</dialog>
+
+<noscript><p style="padding:24px;text-align:center">This menu needs JavaScript. Message us on Instagram: @solome.ma</p></noscript>
+
+<script>
+(() => {
+  /* ---------- Settings to edit ---------- */
+  const CONFIG = {
+    photos: false,                      // false = big placeholder tiles ("Photo soon"). Set true once real photos are in images/menu/ (800x800 .webp, plus thumb/ copies at 160x160)
+    draft: false,                       // true = shows the "placeholders" strip. Set false once prices and number are confirmed.
+    whatsapp: '212600000000',           // PLACEHOLDER: Solome WhatsApp in international format, no +
+    whatsappLabel: '+212 6 00 00 00 00',
+    glovoURL: '',                       // paste the public Glovo store link to show "Also on Glovo" (empty = hidden)
+    currency: 'DH',
+    deliveryFee: 10,                    // PLACEHOLDER: fixed delivery fee added once per order
+    deliveryNote: '',
+    storeKey: 'solome.menu.v1',
+    langKey: 'solome.lang',
+    orderMessageLang: 'en'              // language of the WhatsApp message the team receives (en, fr or ar)
+  };
+
+  /* ---------- Languages: en (default), fr, ar. Missing key falls back to English. ---------- */
+  const I18N = {
+    en: {
+      title:'Solome | Menu', desc:'Solome menu in Tamraght: Asian rice bowls, noodles, gyoza, fried chicken and iced drinks. Inspired by Asia, made in Morocco. Order on WhatsApp.',
+      langAria:'Language', tagline:'Good drinks, brighter days', h1a:'Good food.', h1b:'Brighter days.',
+      lead:'Inspired by Asia, made in Morocco. Pick your bowls and drinks, add your details, then send your order on WhatsApp.',
+cta:'See the menu', sign:'Sip. Bite. Be together.',
+      bandAria:'Good to know', b1t:'Made fresh, by hand', b1d:'Every bowl is cooked to order in our open kitchen in Tamraght.',
+      b2t:'Delivery available', b2a:'Delivery fee:', perOrder:'per order.', orGlovo:'Also on', b3t:'Order on WhatsApp', b3d:'We receive your cart with your name, number and location.',
+      navAria:'Categories', menuAria:'Menu', city:'Tamraght, Morocco', footPrice:'Prices in dirhams (DH). Delivery:',
+      viewOrder:'View cart', sheetTitle:'Your order', close:'Close', subtotal:'Subtotal', delivery:'Delivery', total:'Total',
+      howServed:'How would you like your order?', takeaway:'Takeaway / Dine in', nameLab:'Your name', namePh:'E.g. Sara',
+      phoneLab:'Your phone number', addrLab:'Your address or a landmark', addrPh:'Area, street, building, known landmark…', locBtn:'📍 Share my location',
+      noteLab:'Notes (optional)', notePh:'Extra sauce, no chili, floor…', preview:'WhatsApp message preview', send:'Order on WhatsApp', copy:'Copy the message',
+      lbAria:'Dish photo', lbClose:'Close the photo', add:'Add', zoom:'Enlarge the photo:', removeA:'Remove:', addA:'Add:', removeOne:'Remove one', addOne:'Add one more', soon:'Photo soon', soonA:'photo coming soon',
+      sizeAria:'Size', unit:'each', empty:'Your cart is empty. Close this window and pick your dishes.',
+      eCart:'Add at least one dish.', eName:'Enter your name.', ePhone:'Invalid number. Example: ⁦06 12 34 56 78⁩.', eAddr:'Enter your address or a landmark, or share your location.',
+      stSent:'WhatsApp opens with your message. Tap Send to confirm your order.', stCopied:'Message copied. Paste it in WhatsApp.', stCopyFail:'Cannot copy here. Copy the preview text.',
+      locNone:'Location unavailable. Enter your address.', locWait:'Finding your location…', locOk:'Location added ✓', locDenied:'Location denied. Enter your address.',
+      mTitle:'New Solome order', mOrder:'Order', mClient:'Customer', mName:'Name', mPhone:'Phone', mMode:'Mode', mAddr:'Address', mPos:'Location', mNote:'Notes', mLang:'Customer language',
+      cur:'DH',
+      'cat.bowls':'Bowls & noodles', 'cat.bites':'Bites & soup', 'cat.tea':'Teas & sodas', 'cat.coffee':'Coffee & lattes'
+    },
+    fr: {
+      title:'Solome | Menu', desc:'Menu Solome à Tamraght : bowls de riz asiatiques, nouilles, gyoza, poulet frit et boissons glacées. Inspiré d’Asie, fait au Maroc. Commande sur WhatsApp.',
+      langAria:'Langue', tagline:'Bonnes boissons, jours plus lumineux', h1a:'Bonne cuisine.', h1b:'Jours plus lumineux.',
+      lead:'Inspiré d’Asie, fait au Maroc. Choisis tes bowls et tes boissons, ajoute tes infos, puis envoie ta commande sur WhatsApp.',
+cta:'Voir le menu', sign:'Sip. Bite. Be together.',
+      bandAria:'Infos pratiques', b1t:'Frais, fait main', b1d:'Chaque bowl est préparé à la commande dans notre cuisine ouverte à Tamraght.',
+      b2t:'Livraison disponible', b2a:'Frais de livraison :', perOrder:'par commande.', orGlovo:'Aussi sur', b3t:'Commande sur WhatsApp', b3d:'On reçoit ton panier avec ton nom, ton numéro et ta position.',
+      navAria:'Catégories', menuAria:'Menu', city:'Tamraght, Maroc', footPrice:'Prix en dirhams (DH). Livraison :',
+      viewOrder:'Voir ma commande', sheetTitle:'Ma commande', close:'Fermer', subtotal:'Sous-total', delivery:'Livraison', total:'Total',
+      howServed:'Comment veux-tu être servi ?', takeaway:'À emporter / sur place', nameLab:'Ton nom', namePh:'Ex : Sara',
+      phoneLab:'Ton numéro de téléphone', addrLab:'Ton adresse ou un repère', addrPh:'Quartier, rue, immeuble, repère connu…', locBtn:'📍 Partager ma position',
+      noteLab:'Remarques (facultatif)', notePh:'Sauce en plus, sans piment, étage…', preview:'Aperçu du message WhatsApp', send:'Commander sur WhatsApp', copy:'Copier le message',
+      lbAria:'Photo du plat', lbClose:'Fermer la photo', add:'Ajouter', zoom:'Agrandir la photo :', removeA:'Retirer :', addA:'Ajouter :', removeOne:'Retirer un', addOne:'Ajouter un', soon:'Photo bientôt', soonA:'photo bientôt',
+      sizeAria:'Taille', unit:'l’unité', empty:'Ta commande est vide. Ferme cette fenêtre et choisis tes plats.',
+      eCart:'Ajoute au moins un plat.', eName:'Écris ton prénom ou ton nom.', ePhone:'Numéro invalide. Exemple : ⁦06 12 34 56 78⁩.', eAddr:'Écris ton adresse ou un repère, ou partage ta position.',
+      stSent:'WhatsApp s’ouvre avec ton message. Appuie sur Envoyer pour confirmer ta commande.', stCopied:'Message copié. Colle-le dans WhatsApp.', stCopyFail:'Copie impossible ici. Copie le texte de l’aperçu.',
+      locNone:'Position indisponible. Écris ton adresse.', locWait:'Recherche de ta position…', locOk:'Position ajoutée ✓', locDenied:'Position refusée. Écris ton adresse.',
+      mTitle:'Nouvelle commande Solome', mOrder:'Commande', mClient:'Client', mName:'Nom', mPhone:'Téléphone', mMode:'Mode', mAddr:'Adresse', mPos:'Position', mNote:'Remarques', mLang:'Langue du client',
+      cur:'DH',
+      'cat.bowls':'Bowls & nouilles', 'cat.bites':'Bouchées & soupe', 'cat.tea':'Thés & sodas', 'cat.coffee':'Café & lattes',
+      'd.Chicken Fried Rice':'Riz sauté parfumé au poulet tendre, œufs et légumes frais.',
+      'd.Char Siu Chicken Rice':'Poulet char siu laqué sur riz, brocoli et carottes.',
+      'd.Honey Glazed Chicken Rice':'Poulet glacé au miel sur riz, avec un accompagnement frais.',
+      'd.Chicken Noodles':'Nouilles sautées savoureuses au poulet tendre, œufs et légumes frais.',
+      'd.Chicken Gyoza':'Raviolis de poulet juteux, servis avec sauce soja.',
+      'd.Fried Chicken Bites':'Bouchées de poulet dorées et croustillantes, avec notre sauce signature.',
+      'd.Wonton Soup':'Wontons délicats dans un bouillon clair et parfumé, aux herbes fraîches.',
+      'd.Matcha Frappe':'Matcha riche, mixé jusqu’à une texture lisse et crémeuse. Un classique rafraîchissant.',
+      'd.Watermelon Coco Boom Tea':'Pastèque juteuse et noix de coco crémeuse : une explosion d’été.',
+      'd.Mango Yogurt Soda':'Mangue tropicale, yaourt crémeux, bulles rafraîchissantes.',
+      'd.Jasmine Iced Tea':'Jasmin parfumé, infusé à la perfection.',
+      'd.White Peach Cloud Tea':'Pêche blanche délicate, coiffée d’un nuage crémeux.',
+      'd.Orange Iced Tea':'Orange pétillante, thé infusé, parfaitement rafraîchissant.',
+      'd.Iced Americano':'Espresso pur, lisse et corsé. Simple et intemporel.',
+      'd.Coconut Latte':'Espresso riche mélangé à une noix de coco onctueuse.',
+      'd.Solome Latte':'Notre latte signature. Doux, équilibré, unique à Solome.'
+    },
+    ar: {
+      title:'Solome | القائمة', desc:'قائمة Solome في تمراغت: أطباق أرز آسيوية ونودلز وغيوزا ودجاج مقلي ومشروبات باردة. مستوحاة من آسيا ومصنوعة في المغرب. اطلب عبر واتساب.',
+      langAria:'اللغة', tagline:'مشروبات لذيذة، أيام أكثر إشراقًا', h1a:'أكل لذيذ.', h1b:'أيام أكثر إشراقًا.',
+      lead:'مستوحى من آسيا ومصنوع في المغرب. اختر أطباقك ومشروباتك، واكتب بياناتك، ثم أرسل طلبك عبر واتساب.',
+cta:'عرض القائمة', sign:'رشفة. لقمة. ولمّة.',
+      bandAria:'معلومات مفيدة', b1t:'طازج ومحضّر باليد', b1d:'يُحضَّر كل طبق عند الطلب في مطبخنا المفتوح بتمراغت.',
+      b2t:'التوصيل متوفر', b2a:'رسوم التوصيل:', perOrder:'لكل طلب.', orGlovo:'وأيضًا على', b3t:'اطلب عبر واتساب', b3d:'تصلنا سلتك مع اسمك ورقم هاتفك وموقعك.',
+      navAria:'الأصناف', menuAria:'القائمة', city:'تمراغت، المغرب', footPrice:'الأسعار بالدرهم. التوصيل:',
+      viewOrder:'عرض السلة', sheetTitle:'طلبك', close:'إغلاق', subtotal:'المجموع الفرعي', delivery:'التوصيل', total:'المجموع',
+      howServed:'كيف تريد استلام طلبك؟', takeaway:'سفري / في المحل', nameLab:'الاسم', namePh:'مثال: سارة',
+      phoneLab:'رقم الهاتف', addrLab:'العنوان أو معلم قريب', addrPh:'الحي، الشارع، العمارة، معلم قريب…', locBtn:'📍 مشاركة موقعي',
+      noteLab:'ملاحظات (اختياري)', notePh:'صلصة إضافية، بدون حار، الطابق…', preview:'معاينة رسالة واتساب', send:'اطلب عبر واتساب', copy:'نسخ الرسالة',
+      lbAria:'صورة الطبق', lbClose:'إغلاق الصورة', add:'أضف', zoom:'تكبير الصورة:', removeA:'إزالة:', addA:'إضافة:', removeOne:'إزالة واحد', addOne:'إضافة واحد', soon:'الصورة قريبًا', soonA:'الصورة قريبًا',
+      sizeAria:'الحجم', unit:'للوحدة', empty:'سلتك فارغة. أغلق هذه النافذة واختر أطباقك.',
+      eCart:'أضف طبقًا واحدًا على الأقل.', eName:'اكتب اسمك.', ePhone:'رقم غير صحيح. مثال: ⁦06 12 34 56 78⁩', eAddr:'اكتب عنوانك أو أقرب معلم، أو شارك موقعك.',
+      stSent:'سيفتح واتساب مع رسالتك. اضغط على إرسال لتأكيد طلبك.', stCopied:'تم نسخ الرسالة. الصقها في واتساب.', stCopyFail:'تعذر النسخ هنا. انسخ نص المعاينة.',
+      locNone:'الموقع غير متاح. اكتب عنوانك.', locWait:'جاري تحديد موقعك…', locOk:'تمت إضافة الموقع ✓', locDenied:'تم رفض الموقع. اكتب عنوانك.',
+      mTitle:'طلب جديد Solome', mOrder:'الطلب', mClient:'الزبون', mName:'الاسم', mPhone:'الهاتف', mMode:'طريقة الاستلام', mAddr:'العنوان', mPos:'الموقع', mNote:'ملاحظات', mLang:'لغة الزبون',
+      cur:'درهم',
+      'cat.bowls':'أرز ونودلز', 'cat.bites':'لقيمات وشوربة', 'cat.tea':'شاي وصودا', 'cat.coffee':'قهوة ولاتيه',
+      'd.Chicken Fried Rice':'أرز مقلي عطري مع دجاج طري وبيض وخضر طازجة.',
+      'd.Char Siu Chicken Rice':'دجاج تشار سيو مُلمَّع على الأرز مع البروكلي والجزر.',
+      'd.Honey Glazed Chicken Rice':'دجاج مُلمَّع بالعسل على الأرز مع طبق جانبي منعش.',
+      'd.Chicken Noodles':'نودلز مقلية شهية مع دجاج طري وبيض وخضر طازجة.',
+      'd.Chicken Gyoza':'غيوزا دجاج عصيرية تُقدَّم مع صلصة الصويا.',
+      'd.Fried Chicken Bites':'لقيمات دجاج مقرمشة ذهبية مع صلصتنا الخاصة.',
+      'd.Wonton Soup':'وونتون رقيق في مرق صافٍ عطري مع أعشاب طازجة.',
+      'd.Matcha Frappe':'ماتشا غنية مخفوقة حتى تصير ناعمة وكريمية. كلاسيكية منعشة.',
+      'd.Watermelon Coco Boom Tea':'بطيخ عصيري مع جوز هند كريمي، انفجار من الصيف.',
+      'd.Mango Yogurt Soda':'مانجو استوائية مع زبادي كريمي وفقاعات منعشة.',
+      'd.Jasmine Iced Tea':'ياسمين عطري، محضّر بإتقان.',
+      'd.White Peach Cloud Tea':'خوخ أبيض رقيق تعلوه سحابة كريمية.',
+      'd.Orange Iced Tea':'برتقال منعش مع شاي مخمّر، مرطّب تمامًا.',
+      'd.Iced Americano':'إسبريسو صافٍ، ناعم وقوي. بسيط وخالد.',
+      'd.Coconut Latte':'إسبريسو غني ممزوج بجوز هند ناعم.',
+      'd.Solome Latte':'لاتيه Solome المميز. ناعم ومتوازن وفريد.'
+    }
+  };
+  const LANGS = Object.keys(I18N);
+  const DEV = !location.hostname || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const warned = new Set();
+  let lang = 'en';
+  // t(key, default, lang): lang -> English -> default. Never shows a raw key.
+  const t = (k, def = '', l = lang) => {
+    const v = I18N[l] && I18N[l][k];
+    if (v != null) return v;
+    if (l !== 'en' && !k.startsWith('d.') && DEV && !warned.has(l + k)) { warned.add(l + k); console.warn(`[i18n] ${l}: "${k}" missing, falling back to English`); }
+    return I18N.en[k] ?? def;
+  };
+
+  /* ---------- Menu ----------
+     Drinks and the dish list come from Solome's Instagram menu. Food prices below are PLACEHOLDERS (not published) until confirmed.
+     item: { n: name, p: price, d: description, img: photo path or null, s: [[size, price], ...] (optional sizes) } */
+  const MENU = [
+    { id:'bowls', title:'Bowls & noodles', icon:'ic-rice', note:'',
+      items:[
+        { n:'Chicken Fried Rice', p:40, d:'Fragrant rice stir-fried with tender chicken, eggs and fresh vegetables.', img:'images/menu/chicken-fried-rice.webp' },
+        { n:'Char Siu Chicken Rice', p:50, d:'Glazed char siu chicken over rice with broccoli and carrots.', img:'images/menu/char-siu-chicken-rice.webp' },
+        { n:'Honey Glazed Chicken Rice', p:50, d:'Honey-glazed chicken over rice with a fresh side.', img:'images/menu/honey-glazed-chicken-rice.webp' },
+        { n:'Chicken Noodles', p:40, d:'Savory stir-fried noodles with tender chicken, eggs and fresh vegetables.', img:'images/menu/chicken-noodles.webp' } ] },
+    { id:'bites', title:'Bites & soup', icon:'ic-gyoza', note:'',
+      items:[
+        { n:'Chicken Gyoza', p:35, d:'Juicy chicken dumplings served with soy sauce.', img:'images/menu/chicken-gyoza.webp' },
+        { n:'Fried Chicken Bites', p:35, d:'Crispy, golden chicken bites served with our signature sauce.', img:'images/menu/fried-chicken-bites.webp' },
+        { n:'Wonton Soup', p:35, d:'Delicate wontons in a clear, fragrant broth with fresh herbs.', img:'images/menu/wonton-soup.webp' } ] },
+    { id:'tea', title:'Teas & sodas', icon:'ic-cup', note:'',
+      items:[
+        { n:'Matcha Frappe', p:48, d:'Rich matcha, blended until smooth and creamy. A refreshing classic.', img:'images/menu/matcha-frappe.webp' },
+        { n:'Watermelon Coco Boom Tea', p:48, d:'Juicy watermelon meets creamy coconut for a burst of summer.', img:'images/menu/watermelon-coco-boom-tea.webp' },
+        { n:'Mango Yogurt Soda', p:38, d:'Tropical mango, creamy yogurt, refreshing bubbles.', img:'images/menu/mango-yogurt-soda.webp' },
+        { n:'Jasmine Iced Tea', p:18, s:[['M',18],['L',23]], d:'Fragrant jasmine, brewed to perfection.', img:'images/menu/jasmine-iced-tea.webp' },
+        { n:'White Peach Cloud Tea', p:48, d:'Delicate white peach topped with a creamy cloud.', img:'images/menu/white-peach-cloud-tea.webp' },
+        { n:'Orange Iced Tea', p:20, s:[['M',20],['L',25]], d:'Zesty orange, brewed tea, perfectly refreshing.', img:'images/menu/orange-iced-tea.webp' } ] },
+    { id:'coffee', title:'Coffee & lattes', icon:'ic-coffee', note:'',
+      items:[
+        { n:'Iced Americano', p:28, d:'Pure espresso, smooth and bold. Simple and timeless.', img:'images/menu/iced-americano.webp' },
+        { n:'Coconut Latte', p:38, d:'Rich espresso blended with smooth coconut.', img:'images/menu/coconut-latte.webp' },
+        { n:'Solome Latte', p:48, d:'Our signature latte. Smooth, balanced, uniquely Solome.', img:'images/menu/solome-latte.webp' } ] }
+  ];
+  const thumb = src => src && src.replace('images/menu/', 'images/menu/thumb/');
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const money = (n, l = lang) => n + ' ' + t('cur', CONFIG.currency, l);
+  const cart = new Map();       // full id -> qty
+  const catalog = new Map();    // full id -> product
+  const sel = new Map();        // base id -> selected size
+  let coords = null;
+
+  MENU.forEach(cat => cat.items.forEach((it, i) => {
+    const base = cat.id + '-' + i;
+    if (it.s) { sel.set(base, it.s[0][0]); it.s.forEach(([sz, pr]) => catalog.set(base + ':' + sz, { id: base + ':' + sz, base, cat, n: it.n, size: sz, price: pr, d: it.d, img: it.img })); }
+    else catalog.set(base, { id: base, base, cat, n: it.n, price: it.p, d: it.d, img: it.img });
+  }));
+  const curId = base => sel.has(base) ? base + ':' + sel.get(base) : base;
+  const catName = (cat, l = lang) => t('cat.' + cat.id, cat.title, l);
+  const label = (p, l = lang) => p.n + (p.size ? ' (' + p.size + ')' : '');
+
+  /* ---------- Menu rendering ---------- */
+  let shown = 0; // first 4 photos eager, the rest lazy
+  const art = icon => `<svg class="art" aria-hidden="true"><use href="#${icon}"/></svg>`;
+  const tileHTML = icon => `<div class="ph soon" aria-hidden="true" data-icon="${icon}">${art(icon)}</div>`;
+  const hasPhoto = p => CONFIG.photos && !!p.img;
+  const soonHTML = (alt, icon) => `<div class="ph soon" role="img" aria-label="${alt}: ${t('soonA')}" data-icon="${icon}">${art(icon)}<span>${t('soon')}</span></div>`;
+  const photo = p => {
+    const alt = `${p.n} Solome`;
+    if (!hasPhoto(p)) return soonHTML(alt, p.cat.icon);
+    return `<button type="button" class="ph" data-zoom="${p.img}" data-icon="${p.cat.icon}" aria-label="${t('zoom')} ${alt}"><img src="${p.img}" alt="${alt}" width="800" height="800" loading="${shown++ < 4 ? 'eager' : 'lazy'}" decoding="async"></button>`;
+  };
+  const card = p => `<article class="card" data-card="${p.base}">
+      ${photo(p)}
+      <div class="card-top"><h3>${p.n}</h3><span class="price" data-price>${money(p.price)}</span></div>
+      ${p.d ? `<p class="desc">${t('d.' + p.n, p.d)}</p>` : ''}
+      ${sel.has(p.base) ? `<div class="sizes" role="group" aria-label="${t('sizeAria')}">${[...catalog.values()].filter(x => x.base === p.base).map(x => `<button type="button" data-size="${x.size}" data-base="${p.base}" aria-pressed="false">${x.size}</button>`).join('')}</div>` : ''}
+      <div class="act">
+        <button type="button" class="add" data-cadd="${p.base}">${t('add')}</button>
+        <div class="step" hidden>
+          <button type="button" data-cdec="${p.base}" aria-label="${t('removeA')} ${p.n}">−</button>
+          <output aria-live="polite">0</output>
+          <button type="button" data-cinc="${p.base}" aria-label="${t('addA')} ${p.n}">+</button>
+        </div>
+      </div></article>`;
+  // Missing photo (404) -> brand placeholder, never a broken image. A file added later shows up with no code change.
+  document.addEventListener('error', e => {
+    const img = e.target; if (img.tagName !== 'IMG') return;
+    const icon = (img.closest('[data-icon]') || {}).dataset ? img.closest('[data-icon]').dataset.icon : 'ic-rice';
+    if (img.classList.contains('thumb')) img.outerHTML = `<span class="thumb soon" aria-hidden="true"><svg><use href="#${icon}"/></svg></span>`;
+    else if (img.parentNode.matches('.ph')) img.parentNode.outerHTML = soonHTML(img.alt, icon);
+  }, true);
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#nav').addEventListener('click', e => {
+    const a = e.target.closest('.pill'); if (!a) return;
+    e.preventDefault();
+    document.getElementById(a.dataset.target).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  let pills = [];
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    pills.forEach(p => p.classList.toggle('on', p.dataset.target === en.target.id));
+    const on = pills.find(p => p.classList.contains('on')); if (!on) return;
+    const nav = $('#nav'), r = on.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    nav.scrollBy({ left: document.dir === 'rtl' ? r.right - n.right + 20 : r.left - n.left - 20, behavior: reduce ? 'auto' : 'smooth' });
+  }), { rootMargin: '-45% 0px -50% 0px' }) : null;
+
+  function renderMenu() {
+    shown = 0;
+    const active = (pills.find(p => p.classList.contains('on')) || {}).dataset;
+    $('#menu').innerHTML = MENU.map(cat => `
+    <section class="cat" id="${cat.id}" aria-labelledby="h-${cat.id}">
+      <header class="cat-head"><h2 id="h-${cat.id}">${catName(cat)}</h2></header>
+      <div class="grid">${cat.items.map((it, i) => card(catalog.get(curId(cat.id + '-' + i)))).join('')}</div>
+    </section>`).join('');
+    $('#nav').innerHTML = MENU.map(cat => `<a class="pill" href="#${cat.id}" data-target="${cat.id}">${catName(cat)}</a>`).join('');
+    pills = [...document.querySelectorAll('.pill')];
+    (pills.find(p => active && p.dataset.target === active.target) || pills[0]).classList.add('on');
+    if (io) { io.disconnect(); document.querySelectorAll('.cat').forEach(s => io.observe(s)); }
+  }
+
+  /* ---------- Cart ---------- */
+  const setQty = (id, q) => { q = Math.max(0, Math.min(50, q)); q ? cart.set(id, q) : cart.delete(id); update(true); };
+  document.addEventListener('click', e => {
+    const sz = e.target.closest('[data-size]');
+    if (sz) { sel.set(sz.dataset.base, sz.dataset.size); update(false); return; }
+    const c = e.target.closest('[data-cadd],[data-cinc],[data-cdec]');
+    if (c) {
+      const id = curId(c.dataset.cadd || c.dataset.cinc || c.dataset.cdec), cur = cart.get(id) || 0;
+      setQty(id, c.dataset.cdec ? cur - 1 : cur + 1); return;
+    }
+    const l = e.target.closest('[data-inc],[data-dec]'); if (!l) return;
+    const id = l.dataset.inc || l.dataset.dec, cur = cart.get(id) || 0;
+    setQty(id, l.dataset.dec ? cur - 1 : cur + 1);
+  });
+
+  const total = () => [...cart].reduce((s, [id, q]) => s + catalog.get(id).price * q, 0);
+  const count = () => [...cart.values()].reduce((s, q) => s + q, 0);
+  const mode = () => (document.querySelector('input[name="mode"]:checked') || {}).value || 'livraison';
+  const fee = () => cart.size && mode() === 'livraison' ? CONFIG.deliveryFee : 0;
+  const grand = () => total() + fee();
+
+  function renderCards() {
+    document.querySelectorAll('[data-card]').forEach(el => {
+      const base = el.dataset.card, p = catalog.get(curId(base)), q = cart.get(p.id) || 0;
+      el.classList.toggle('in', [...cart.keys()].some(id => catalog.get(id).base === base));
+      $('[data-price]', el).textContent = money(p.price);
+      el.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === p.size));
+      $('.add', el).hidden = q > 0;
+      $('.step', el).hidden = q === 0;
+      $('output', el).textContent = q;
+    });
+  }
+  function renderLines() {
+    const rows = [...cart].map(([id, q]) => {
+      const p = catalog.get(id);
+      return `<li class="line" data-icon="${p.cat.icon}">
+        ${hasPhoto(p) ? `<img class="thumb" src="${thumb(p.img)}" alt="" width="160" height="160" decoding="async">` : `<span class="thumb soon" aria-hidden="true"><svg><use href="#${p.cat.icon}"/></svg></span>`}
+        <div class="line-info"><strong>${label(p)}</strong><span>${money(p.price)} ${t('unit')}</span></div>
+        <span class="line-total">${money(p.price * q)}</span>
+        <div class="step small"><button type="button" data-dec="${id}" aria-label="${t('removeOne')} ${label(p)}">−</button><output>${q}</output><button type="button" data-inc="${id}" aria-label="${t('addOne')} ${label(p)}">+</button></div>
+      </li>`;
+    }).join('');
+    $('#lines').innerHTML = rows || `<li class="empty">${t('empty')}</li>`;
+  }
+
+  /* ---------- WhatsApp message (fixed language for the team: CONFIG.orderMessageLang) ---------- */
+  function buildMessage() {
+    const L = CONFIG.orderMessageLang, m = k => t(k, '', L), cur = n => money(n, L);
+    const name = $('#name').value.trim(), phone = $('#phone').value.trim();
+    const addr = $('#addr').value.trim(), note = $('#note').value.trim();
+    const liv = mode() === 'livraison';
+    const lines = [...cart].map(([id, q]) => { const p = catalog.get(id); return `• ${q} x ${label(p, L)} (${cur(p.price * q)})`; });
+    const out = [`*${m('mTitle')}*`, '', `*${m('mOrder')}*`, ...lines];
+    out.push('', `${m('subtotal')} : ${cur(total())}`);
+    if (liv) out.push(`${m('delivery')} : ${cur(CONFIG.deliveryFee)}`);
+    out.push(`*${m('total')} : ${cur(grand())}*`);
+    out.push('', `*${m('mClient')}*`, `${m('mName')} : ${name || '-'}`, `${m('mPhone')} : ${phone || '-'}`, `${m('mMode')} : ${liv ? m('delivery') : m('takeaway')}`,
+      `${m('mLang')} : ${lang.toUpperCase()}`);
+    if (liv) {
+      out.push(`${m('mAddr')} : ${addr || '-'}`);
+      if (coords) out.push(`${m('mPos')} : https://maps.google.com/?q=${coords.lat},${coords.lng}`);
+    }
+    if (note) out.push(`${m('mNote')} : ${note}`);
+    return out.join('\n');
+  }
+  const waURL = () => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(buildMessage());
+
+  /* ---------- Validation ---------- */
+  const normPhone = v => { let d = v.replace(/\D/g, ''); if (d.startsWith('00212')) d = '0' + d.slice(5); else if (d.startsWith('212')) d = '0' + d.slice(3); return d; };
+  function validate() {
+    const e = {};
+    if (!cart.size) e.cart = 'eCart';
+    if ($('#name').value.trim().length < 2) e.name = 'eName';
+    if (!/^0[5-7]\d{8}$/.test(normPhone($('#phone').value))) e.phone = 'ePhone';
+    if (mode() === 'livraison' && !$('#addr').value.trim() && !coords) e.addr = 'eAddr';
+    return e;
+  }
+  const say = (el, k) => { if (k) el.dataset.i18n = k; else delete el.dataset.i18n; el.textContent = k ? t(k) : ''; };
+  function showErrors(e) {
+    ['name', 'phone', 'addr'].forEach(k => { say($('#e-' + k), e[k]); $('#' + k).setAttribute('aria-invalid', e[k] ? 'true' : 'false'); });
+    const first = ['name', 'phone', 'addr'].find(k => e[k]);
+    if (first) $('#' + first).focus();
+    say($('#status'), e.cart);
+  }
+
+  /* ---------- Global update ---------- */
+  function update(bump) {
+    renderCards(); renderLines();
+    const n = count();
+    $('#bar').hidden = n === 0;
+    $('#barCount').textContent = n;
+    $('#barTotal').textContent = money(grand());
+    $('#subTotal').textContent = money(total());
+    $('#feeAmt').textContent = money(CONFIG.deliveryFee);
+    $('#sumTotal').textContent = money(grand());
+    $('#addrBox').hidden = mode() !== 'livraison';
+    $('#feeRow').hidden = !fee();
+    $('#feeNote').textContent = CONFIG.deliveryNote;
+    $('#feeNote').hidden = !fee() || !CONFIG.deliveryNote;
+    $('#sendBtn').hidden = $('#copyBtn').hidden = n === 0;
+    $('#preview').textContent = buildMessage();
+    const send = $('#sendBtn');
+    send.href = n ? waURL() : '#';
+    send.setAttribute('aria-disabled', n ? 'false' : 'true');
+    if (bump && n) { const b = $('#bar'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    save();
+  }
+
+  /* ---------- Order sheet ---------- */
+  const sheet = $('#sheet');
+  $('#bar').addEventListener('click', () => { update(false); if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', ''); document.body.style.overflow = 'hidden'; });
+  const closeSheet = () => { if (sheet.close) sheet.close(); else sheet.removeAttribute('open'); document.body.style.overflow = ''; };
+  $('#closeSheet').addEventListener('click', closeSheet);
+  sheet.addEventListener('close', () => { document.body.style.overflow = ''; });
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  $('#form').addEventListener('input', () => update(false));
+  $('#form').addEventListener('change', () => update(false));
+  $('#form').addEventListener('submit', e => e.preventDefault());
+
+  $('#sendBtn').addEventListener('click', e => {
+    const errs = validate();
+    if (Object.keys(errs).length) { e.preventDefault(); showErrors(errs); return; }
+    showErrors({});
+    say($('#status'), 'stSent');
+  });
+  $('#copyBtn').addEventListener('click', async () => {
+    const errs = validate();
+    if (Object.keys(errs).length) { showErrors(errs); return; }
+    showErrors({});
+    try { await navigator.clipboard.writeText(buildMessage()); say($('#status'), 'stCopied'); }
+    catch (_) { document.querySelector('details.prev').open = true; say($('#status'), 'stCopyFail'); }
+  });
+
+  $('#locBtn').addEventListener('click', () => {
+    const st = $('#locStatus'); st.className = 'loc-status';
+    if (!navigator.geolocation) { say(st, 'locNone'); return; }
+    say(st, 'locWait');
+    try {
+      navigator.geolocation.getCurrentPosition(
+        p => { coords = { lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }; say(st, 'locOk'); st.className = 'loc-status ok'; update(false); },
+        () => { coords = null; say(st, 'locDenied'); },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    } catch (_) { say(st, 'locNone'); }
+  });
+
+  /* ---------- Photo lightbox: closes with X, outside click, Esc or back button ---------- */
+  const lb = $('#lb');
+  $('#menu').addEventListener('click', e => {
+    const b = e.target.closest('[data-zoom]'); if (!b) return;
+    const img = $('img', b);
+    $('#lbImg').src = b.dataset.zoom; $('#lbImg').alt = img.alt;
+    lb.showModal(); history.pushState({ lb: 1 }, '');
+  });
+  $('#lbClose').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('close', () => { if (history.state && history.state.lb) history.back(); });
+  addEventListener('popstate', () => { if (lb.open) lb.close(); });
+
+  /* ---------- Local save (comfort only) ---------- */
+  function save() {
+    try {
+      localStorage.setItem(CONFIG.storeKey, JSON.stringify({ cart: [...cart], sel: [...sel], name: $('#name').value, phone: $('#phone').value,
+        mode: mode(), addr: $('#addr').value, note: $('#note').value }));
+    } catch (_) {}
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CONFIG.storeKey) || 'null'); if (!d) return;
+      (d.cart || []).forEach(([id, q]) => { if (catalog.has(id) && q > 0) cart.set(id, Math.min(50, q)); });
+      (d.sel || []).forEach(([b, s]) => { if (sel.has(b) && catalog.has(b + ':' + s)) sel.set(b, s); });
+      $('#name').value = d.name || ''; $('#phone').value = d.phone || ''; $('#addr').value = d.addr || ''; $('#note').value = d.note || '';
+      const r = document.querySelector(`input[name="mode"][value="${d.mode}"]`); if (r) r.checked = true;
+    } catch (_) {}
+  }
+
+  /* ---------- Language switch: instant, keeps cart and mode ---------- */
+  function setLang(l, persist) {
+    lang = l;
+    const h = document.documentElement; h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+    if (l === 'ar' && !$('#arFont')) document.head.insertAdjacentHTML('beforeend', '<link id="arFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&display=swap">');
+    document.title = t('title');
+    $('meta[name="description"]').content = t('desc');
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    document.querySelectorAll('[data-fee]').forEach(el => el.textContent = money(CONFIG.deliveryFee));
+    renderMenu(); update(false);
+    if (persist) {
+      try { localStorage.setItem(CONFIG.langKey, l); } catch (_) {}
+      const u = new URL(location.href);
+      if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(history.state, '', u); }
+    }
+  }
+  $('.lang').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang, true); });
+  // ?lang= > saved choice > English (default: Tamraght's visitors are mostly international)
+  function pickLang() {
+    const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) return q;
+    try { const s = localStorage.getItem(CONFIG.langKey); if (LANGS.includes(s)) return s; } catch (_) {}
+    return 'en';
+  }
+
+  load();
+  $('#draft').hidden = !CONFIG.draft;
+  $('#footWa').href = 'https://wa.me/' + CONFIG.whatsapp; $('#footWa').textContent = CONFIG.whatsappLabel;
+  if (CONFIG.glovoURL) { $('#glovoLink').href = CONFIG.glovoURL; $('#glovoWrap').hidden = false; }
+  setLang(pickLang(), false);
+})();
+</script>
+</body>
+</html>
